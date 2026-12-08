@@ -138,23 +138,34 @@ function handleFileUpload(e) {
         employeeData = employeeData.map(emp => {
             if (emp["Date of Joining"]) {
                 const doj = emp["Date of Joining"];
-                emp["Date of Joining"] = !isNaN(doj) ? formatExcelDate(doj) : formatNormalDate(doj);
+                emp["Date of Joining"] = !isNaN(doj)
+                    ? formatExcelDate(doj)
+                    : formatNormalDate(doj);
             }
+        
             Object.keys(emp).forEach(key => {
-              if (typeof emp[key] === "number") {
-            
-                // ❌ Do NOT round Present Days
-                if (key === "Present Days") {
-                  emp[key] = Number(emp[key]); // keep as-is (29.5 stays 29.5)
-                } else {
-                  emp[key] = Math.round(emp[key]); // round salary-related values
+                if (typeof emp[key] === "number") {
+        
+                    // Do NOT round these fields
+                    const noRoundFields = [
+                        "Present Days",
+                        "Quarterly Opening Balance",
+                        "Quarterly Leaves Taken",
+                        "Quarterly Closing Balance",
+                        "Annual Leave Balance"
+                    ];
+        
+                    if (noRoundFields.includes(key)) {
+                        emp[key] = Number(emp[key]);
+                    } else {
+                        emp[key] = Math.round(emp[key]);
+                    }
+        
                 }
-            
-              }
             });
+        
             return emp;
         });
-
         // ✅ Fill dropdowns
         populateDropdowns(workbook.SheetNames, employeeData);
     };
